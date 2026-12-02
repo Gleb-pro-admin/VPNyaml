@@ -357,7 +357,7 @@ func formatIntOrString(raw string) string {
 	if _, err := strconv.ParseInt(trimmed, 10, 64); err == nil {
 		return trimmed
 	}
-	return YAMLString(trimmed)
+	return YAMLQuote(trimmed)
 }
 
 // YAMLString formats a string as an unquoted scalar when safe, or double-quoted YAML otherwise.

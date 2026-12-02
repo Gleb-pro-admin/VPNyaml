@@ -81,7 +81,7 @@ func TestRenderBuiltinTemplateAWG3AndOpenVPN(t *testing.T) {
 		`key-direction: "1"`,
 		"ca: |-",
 		"name: Auto",
-		"- MATCH,PROXY",
+		`- "MATCH,PROXY"`,
 	}
 	for _, want := range checks {
 		if !strings.Contains(text, want) {
