@@ -1,0 +1,55 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+
+dns:
+  enable: true
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 1.1.1.1
+    - 8.8.8.8
+  nameserver:
+    - https://dns.cloudflare.com/dns-query
+    - https://dns.google/dns-query
+
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+proxies:
+{{ .ProxiesYAML }}
+
+proxy-groups:
+  - name: {{ yamlScalar .ProxyGroup }}
+    type: select
+    proxies:
+{{- if gt (len .ProxyNames) 1 }}
+      - Auto
+{{- end }}
+{{ .ProxyNamesYAML }}
+      - DIRECT
+{{- if gt (len .ProxyNames) 1 }}
+  - name: Auto
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    proxies:
+{{ .ProxyNamesYAML }}
+{{- end }}
+
+rules:
+  - GEOIP,LAN,DIRECT,no-resolve
+  - {{ yamlScalar (printf "MATCH,%s" .ProxyGroup) }}
